@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Le Sanglier Doré — Gestion d'Auberge RP</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Polices médiévales & lisibles -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;800&family=Crimson+Pro:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <!-- Icônes Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <style>
+        /* Thème Taverne Médiévale / Elder Scrolls */
+        :root {
+            --wood-dark: #1c130d;
+            --wood-mid: #2c1e14;
+            --wood-light: #3d2a1c;
+            --gold: #d4af37;
+            --gold-bright: #f1c40f;
+            --gold-dark: #8c6a15;
+            --parchment: #f4e8c1;
+            --parchment-dark: #e6d3a3;
+            --ink: #2b1d12;
+        }
+
+        body {
+            font-family: 'Crimson Pro', Georgia, serif;
+            background-color: var(--wood-dark);
+            background-image: 
+                radial-gradient(circle at 50% 0%, rgba(212, 175, 55, 0.08) 0%, transparent 60%),
+                repeating-linear-gradient(90deg, rgba(0,0,0,0.06) 0px, rgba(0,0,0,0.06) 2px, transparent 2px, transparent 40px);
+            color: var(--parchment);
+            min-height: 100vh;
+        }
+
+        h1, h2, h3, h4, .font-cinzel {
+            font-family: 'Cinzel', Georgia, serif;
+        }
+
+        /* Cartes style bois & bordures dorées */
+        .tavern-card {
+            background: linear-gradient(145deg, rgba(44, 30, 20, 0.96), rgba(28, 19, 13, 0.98));
+            border: 1px solid rgba(212, 175, 55, 0.35);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(241, 196, 15, 0.12);
+            border-radius: 0.75rem;
+        }
+
+        .tavern-card-gold {
+            background: linear-gradient(145deg, rgba(61, 42, 28, 0.95), rgba(36, 24, 16, 0.98));
+            border: 1px solid rgba(212, 175, 55, 0.6);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+            border-radius: 0.75rem;
+        }
+
+        /* Boutons style métal / or */
+        .btn-gold {
+            background: linear-gradient(180deg, #e5c158 0%, #b8860b 100%);
+            color: #1a110a;
+            font-family: 'Cinzel', Georgia, serif;
+            font-weight: 700;
+            border: 1px solid #f7e199;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+            transition: all 0.2s ease;
+        }
+        .btn-gold:hover {
+            background: linear-gradient(180deg, #f3d473 0%, #cfa01d 100%);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(212, 175, 55, 0.3);
+        }
+        .btn-gold:active {
+            transform: translateY(0);
+        }
+
+        .btn-wood {
+            background: rgba(61, 42, 28, 0.9);
+            color: var(--parchment);
+            border: 1px solid rgba(212, 175, 55, 0.35);
+            transition: all 0.2s ease;
+        }
+        .btn-wood:hover {
+            background: rgba(84, 58, 39, 0.95);
+            border-color: var(--gold);
+        }
+
+        /* Champs de formulaire */
+        .tavern-input {
+            background-color: #170f0a;
+            border: 1px solid rgba(212, 175, 55, 0.35);
+            color: var(--parchment);
+            border-radius: 0.5rem;
+            padding: 0.5rem 0.75rem;
+            outline: none;
+            transition: border-color 0.2s ease;
+        }
+        .tavern-input:focus {
+            border-color: var(--gold-bright);
+            box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.2);
+        }
+        .tavern-input::placeholder {
+            color: rgba(244, 232, 193, 0.4);
+        }
+
+        /* Navigation active */
+        .nav-btn {
+            transition: all 0.2s ease;
+            border: 1px solid transparent;
+        }
+        .nav-btn.active {
+            background: linear-gradient(90deg, rgba(212, 175, 55, 0.22), rgba(212, 175, 55, 0.05));
+            border-color: rgba(212, 175, 55, 0.6);
+            color: #f6d86b;
+        }
+
+        /* Scrollbar personnalisée */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1a110a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #5a4026;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--gold-dark);
+        }
+
+        /* Animation d'apparition des sections */
+        .tab-section {
+            animation: fadeIn 0.25s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Toast notifications */
+        @keyframes slideIn {
+            from { transform: translateX(120%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        .toast-enter {
+            animation: slideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+    <!-- Conteneur des notifications (Toasts) -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- Modal de confirmation personnalisée (sans alert/confirm) -->
+    <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+        <div class="tavern-card-gold max-w-md w-full p-6 text-center">
+            <div class="w-12 h-12 rounded-full bg-amber-900/50 border border-amber-500/50 flex items-center justify-center mx-auto mb-4 text-amber-400 text-xl">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <h3 id="confirm-title" class="text-xl font-bold text-amber-300 mb-2">Confirmation</h3>
+            <p id="confirm-message" class="text-amber-100/80 mb-6 text-lg">Êtes-vous sûr de vouloir effectuer cette action ?</p>
+            <div class="flex gap-3 justify-center">
+                <button id="confirm-cancel-btn" class="btn-wood px-5 py-2 rounded-lg font-semibold">Annuler</button>
+                <button id="confirm-ok-btn" class="bg-red-800 hover:bg-red-700 text-amber-50 border border-red-500 px-5 py-2 rounded-lg font-cinzel font-bold transition">Confirmer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- En-tête Principal -->
+    <header class="border-b border-amber-500/30 bg-[#160f0a]/95 backdrop-blur sticky top-0 z-40 shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-lg bg-gradient-to-br from-amber-500/30 to-amber-900/60 border border-amber-400/60 flex items-center justify-center text-amber-300 text-xl shadow-inner">
+                        <i class="fa-solid fa-mug-hot"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl sm:text-2xl font-extrabold tracking-wide text-amber-300 leading-tight">Le Sanglier Doré</h1>
+                        <p class="text-xs sm:text-sm text-amber-200/70 italic">Registre d'Auberge RP • Commerce en Septims</p>
+                    </div>
+                </div>
+                <!-- Bouton menu mobile -->
+                <button onclick="toggleMobileNav()" class="md:hidden btn-wood p-2 rounded-lg text-amber-300" aria-label="Menu">
+                    <i class="fa-solid fa-bars text-lg"></i>
+                </button>
+            </div>
+
+            <!-- Indicateur de trésorerie rapide -->
+            <div class="hidden md:flex items-center gap-4">
+                <div class="bg-[#241810] border border-amber-500/40 rounded-lg px-4 py-1.5 flex items-center gap-2.5">
+                    <i class="fa-solid fa-coins text-amber-400 text-lg"></i>
+                    <div>
+                        <div class="text-[11px] uppercase tracking-wider text-amber-200/60 leading-none">Chiffre d'affaires</div>
+                        <div id="header-revenue" class="font-cinzel font-bold text-amber-300 text-lg leading-tight">0 Septims</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation par onglets -->
+        <nav id="main-nav" class="hidden md:block border-t border-amber-500/20 bg-[#1d140d]/90">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2 flex flex-col md:flex-row gap-1.5 overflow-x-auto">
+                <button data-tab="dashboard" class="nav-btn active px-4 py-2 rounded-lg text-sm font-cinzel font-bold flex items-center gap-2 whitespace-nowrap text-amber-100/80 hover:text-amber-300">
+                    <i class="fa-solid fa-house-chimney"></i> Tableau de bord
+                </button>
+                <button data-tab="employees" class="nav-btn px-4 py-2 rounded-lg text-sm font-cinzel font-bold flex items-center gap-2 whitespace-nowrap text-amber-100/80 hover:text-amber-300">
+                    <i class="fa-solid fa-users"></i> Employés & Revenus
+                </button>
+                <button data-tab="stock" class="nav-btn px-4 py-2 rounded-lg text-sm font-cinzel font-bold flex items-center gap-2 whitespace-nowrap text-amber-100/80 hover:text-amber-300">
+                    <i class="fa-solid fa-boxes-stacked"></i> Stock
+                </button>
+                <button data-tab="recipes" class="nav-btn px-4 py-2 rounded-lg text-sm font-cinzel font-bold flex items-center gap-2 whitespace-nowrap text-amber-100/80 hover:text-amber-300">
+                    <i class="fa-solid fa-fire-burner"></i> Recettes & Craft
+                </button>
+                <button data-tab="counter" class="nav-btn px-4 py-2 rounded-lg text-sm font-cinzel font-bold flex items-center gap-2 whitespace-nowrap text-amber-100/80 hover:text-amber-300">
+                    <i class="fa-solid fa-cash-register"></i> Comptoir (Ventes)
+                </button>
+                <button data-tab="history" class="nav-btn px-4 py-2 rounded-lg text-sm font-cinzel font-bold flex items-center gap-2 whitespace-nowrap text-amber-100/80 hover:text-amber-300">
+                    <i class="fa-solid fa-scroll"></i> Historique
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Contenu Principal -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+        <!-- 1. TABLEAU DE BORD -->
+        <section id="tab-dashboard" class="tab-section space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-amber-300">Tableau de bord de l'Auberge</h2>
+                    <p class="text-amber-100/70 text-lg">Vue d'ensemble des activités, stocks et recettes du jour.</p>
+                </div>
+                <span class="inline-flex items-center gap-2 text-sm bg-amber-950/60 border border-amber-500/30 text-amber-200 px-3 py-1.5 rounded-full self-start">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Démo locale active (localStorage)
+                </span>
+            </div>
+
+            <!-- Cartes de statistiques -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="tavern-card-gold p-5 flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-amber-500/15 border border-amber-400/40 flex items-center justify-center text-amber-400 text-xl">
+                        <i class="fa-solid fa-coins"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs uppercase tracking-wider text-amber-200/70 font-cinzel">Chiffre d'affaires</p>
+                        <p id="stat-revenue" class="text-2xl font-bold text-amber-300 font-cinzel">0 <span class="text-sm font-normal">Sep.</span></p>
+                    </div>
+                </div>
+                <div class="tavern-card p-5 flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-emerald-500/15 border border-emerald-400/40 flex items-center justify-center text-emerald-400 text-xl">
+                        <i class="fa-solid fa-receipt"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs uppercase tracking-wider text-amber-200/70 font-cinzel">Ventes réalisées</p>
+                        <p id="stat-sales-count" class="text-2xl font-bold text-amber-100 font-cinzel">0</p>
+                    </div>
+                </div>
+                <div class="tavern-card p-5 flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-sky-500/15 border border-sky-400/40 flex items-center justify-center text-sky-400 text-xl">
+                        <i class="fa-solid fa-users"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs uppercase tracking-wider text-amber-200/70 font-cinzel">Employés actifs</p>
+                        <p id="stat-employees-count" class="text-2xl font-bold text-amber-100 font-cinzel">0</p>
+                    </div>
+                </div>
+                <div class="tavern-card p-5 flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-rose-500/15 border border-rose-400/40 flex items-center justify-center text-rose-400 text-xl">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs uppercase tracking-wider text-amber-200/70 font-cinzel">Alertes stock bas</p>
+                        <p id="stat-low-stock" class="text-2xl font-bold text-rose-300 font-cinzel">0</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Raccourcis rapides -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <button onclick="switchTab('counter')" class="tavern-card p-5 text-left hover:border-amber-400/70 transition group flex items-center justify-between">
+                    <div>
+                        <h3 class="text-lg font-bold text-amber-300 group-hover:text-amber-200">Ouvrir le Comptoir</h3>
+                        <p class="text-amber-100/70 text-sm">Vendre des plats à la carte ou des menus.</p>
+                    </div>
+                    <i class="fa-solid fa-cash-register text-2xl text-amber-500/60 group-hover:text-amber-300 transition"></i>
+                </button>
+                <button onclick="switchTab('recipes')" class="tavern-card p-5 text-left hover:border-amber-400/70 transition group flex items-center justify-between">
+                    <div>
+                        <h3 class="text-lg font-bold text-amber-300 group-hover:text-amber-200">Passer aux Fourneaux</h3>
+                        <p class="text-amber-100/70 text-sm">Cuisiner (craft) des plats avec les ingrédients.</p>
+                    </div>
+                    <i class="fa-solid fa-fire-burner text-2xl text-amber-500/60 group-hover:text-amber-300 transition"></i>
+                </button>
+                <button onclick="switchTab('stock')" class="tavern-card p-5 text-left hover:border-amber-400/70 transition group flex items-center justify-between">
+                    <div>
+                        <h3 class="text-lg font-bold text-amber-300 group-hover:text-amber-200">Gérer la Réserve</h3>
+                        <p class="text-amber-100/70 text-sm">Ajuster les stocks d'ingrédients et de plats.</p>
+                    </div>
+                    <i class="fa-solid fa-boxes-stacked text-2xl text-amber-500/60 group-hover:text-amber-300 transition"></i>
+                </button>
+            </div>
+
+            <!-- Alertes de stock bas & Dernières ventes -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="tavern-card p-5">
+                    <h3 class="text-lg font-bold text-amber-300 mb-4 flex items-center gap-2">
+                        <i class="fa-solid fa-clock-rotate-left text-amber-400"></i> Dernières ventes enregistrées
+                    </h3>
+                    <div id="dashboard-recent-sales" class="space-y-2.5"></div>
+                </div>
+                <div class="tavern-card p-5">
+                    <h3 class="text-lg font-bold text-rose-300 mb-4 flex items-center gap-2">
+                        <i class="fa-solid fa-triangle-exclamation"></i> Ingrédients & plats presque épuisés (≤ 5)
+                    </h3>
+                    <div id="dashboard-low-stock-list" class="space-y-2.5"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. EMPLOYÉS & REVENUS -->
+        <section id="tab-employees" class="tab-section hidden space-y-6">
+            <div>
+                <h2 class="text-2xl sm:text-3xl font-bold text-amber-300">Employés & Revenus</h2>
+                <p class="text-amber-100/70 text-lg">Chaque employé perçoit automatiquement <strong class="text-amber-300">25% du total de ses ventes</strong> en Septims.</p>
+            </div>
+
+            <!-- Formulaire d'ajout -->
+            <div class="tavern-card p-5">
+                <h3 class="text-lg font-bold text-amber-300 mb-3 flex items-center gap-2">
+                    <i class="fa-solid fa-user-plus"></i> Recruter un employé
+                </h3>
+                <form id="form-add-employee" class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+                    <div>
+                        <label class="block text-sm text-amber-200/80 mb-1">Nom de l'employé</label>
+                        <input type="text" id="emp-name" required placeholder="Ex: Farkas" class="tavern-input w-full">
+                    </div>
+                    <div>
+                        <label class="block text-sm text-amber-200/80 mb-1">Rôle à l'auberge</label>
+                        <select id="emp-role" class="tavern-input w-full">
+                            <option value="Tavernier">Tavernier</option>
+                            <option value="Cuisinier">Cuisinier</option>
+                            <option value="Serveur">Serveur</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn-gold px-5 py-2.5 rounded-lg w-full">
+                        <i class="fa-solid fa-plus mr-1"></i> Recruter
+                    </button>
+                </form>
+            </div>
+
+            <!-- Liste des employés -->
+            <div id="employees-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </section>
+
+        <!-- 3. STOCK (INGRÉDIENTS & PLATS) -->
+        <section id="tab-stock" class="tab-section hidden space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-amber-300">Gestion du Stock</h2>
+                    <p class="text-amber-100/70 text-lg">Gérez les matières premières de la cave et les plats prêts au comptoir.</p>
+                </div>
+                <div class="flex gap-2 bg-[#1a110a] p-1 rounded-lg border border-amber-500/30 self-start">
+                    <button onclick="switchStockSubTab('ingredients')" id="subtab-btn-ingredients" class="px-4 py-1.5 rounded-md font-cinzel text-sm font-bold bg-amber-600/30 text-amber-300 border border-amber-500/40">
+                        Ingrédients
+                    </button>
+                    <button onclick="switchStockSubTab('dishes')" id="subtab-btn-dishes" class="px-4 py-1.5 rounded-md font-cinzel text-sm font-bold text-amber-100/70 hover:text-amber-300 border border-transparent">
+                        Plats prêts
+                    </button>
+                </div>
+            </div>
+
+            <!-- Sous-section Ingrédients -->
+            <div id="stock-ingredients-panel" class="space-y-5">
+                <div class="tavern-card p-5">
+                    <h3 class="text-lg font-bold text-amber-300 mb-3 flex items-center gap-2">
+                        <i class="fa-solid fa-wheat-awn"></i> Ajouter un ingrédient au stock
+                    </h3>
+                    <form id="form-add-ingredient" class="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+                        <div class="sm:col-span-2">
+                            <label class="block text-sm text-amber-200/80 mb-1">Nom de l'ingrédient</label>
+                            <input type="text" id="ing-name" required placeholder="Ex: Herbes de Tamriel" class="tavern-input w-full">
+                        </div>
+                        <div>
+                            <label class="block text-sm text-amber-200/80 mb-1">Quantité initiale</label>
+                            <input type="number" id="ing-qty" required min="0" value="10" class="tavern-input w-full">
+                        </div>
+                        <button type="submit" class="btn-gold px-5 py-2.5 rounded-lg w-full">
+                            <i class="fa-solid fa-plus mr-1"></i> Ajouter
+                        </button>
+                    </form>
+                </div>
+                <div class="tavern-card overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-[#21160f] border-b border-amber-500/30 font-cinzel text-amber-300 text-sm">
+                                    <th class="py-3 px-4">Ingrédient</th>
+                                    <th class="py-3 px-4 text-center">Quantité en stock</th>
+                                    <th class="py-3 px-4 text-center">État</th>
+                                    <th class="py-3 px-4 text-right">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ingredients-table-body" class="divide-y divide-amber-500/15"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sous-section Plats prêts -->
+            <div id="stock-dishes-panel" class="hidden space-y-5">
+                <div class="tavern-card p-4 bg-amber-950/30 border-amber-500/30 flex items-center gap-3 text-amber-200/90">
+                    <i class="fa-solid fa-circle-info text-amber-400 text-lg"></i>
+                    <p>Les plats présents ici sont créés depuis l'onglet <strong>Recettes & Craft</strong>. Vous pouvez tout de même ajuster leur stock manuellement.</p>
+                </div>
+                <div class="tavern-card overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-[#21160f] border-b border-amber-500/30 font-cinzel text-amber-300 text-sm">
+                                    <th class="py-3 px-4">Plat / Boisson</th>
+                                    <th class="py-3 px-4 text-center">Prix unitaire</th>
+                                    <th class="py-3 px-4 text-center">Quantité prête</th>
+                                    <th class="py-3 px-4 text-right">Ajustement</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dishes-stock-table-body" class="divide-y divide-amber-500/15"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. RECETTES & CRAFT -->
+        <section id="tab-recipes" class="tab-section hidden space-y-6">
+            <div>
+                <h2 class="text-2xl sm:text-3xl font-bold text-amber-300">Recettes & Craft</h2>
+                <p class="text-amber-100/70 text-lg">Créez vos recettes de taverne et cuisinez-les pour transformer vos ingrédients en plats prêts à vendre.</p>
+            </div>
+
+            <!-- Formulaire création de recette -->
+            <div class="tavern-card p-5">
+                <h3 class="text-lg font-bold text-amber-300 mb-4 flex items-center gap-2">
+                    <i class="fa-solid fa-book-open"></i> Créer une nouvelle recette
+                </h3>
+                <form id="form-add-recipe" class="space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm text-amber-200/80 mb-1">Nom du plat / boisson</label>
+                            <input type="text" id="rec-name" required placeholder="Ex: Ragoût de Bordeciel" class="tavern-input w-full">
+                        </div>
+                        <div>
+                            <label class="block text-sm text-amber-200/80 mb-1">Prix de vente (en Septims)</label>
+                            <input type="number" id="rec-price" required min="1" value="20" class="tavern-input w-full">
+                        </div>
+                    </div>
+
+                    <div class="bg-[#18100a] border border-amber-500/25 rounded-lg p-4">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="font-cinzel text-sm font-bold text-amber-300">Ingrédients nécessaires</span>
+                            <button type="button" onclick="addRecipeIngredientRow()" class="btn-wood text-xs px-3 py-1 rounded">
+                                <i class="fa-solid fa-plus mr-1"></i> Ajouter un ingrédient
+                            </button>
+                        </div>
+                        <div id="recipe-ingredients-container" class="space-y-2"></div>
+                    </div>
+
+                    <button type="submit" class="btn-gold px-6 py-2.5 rounded-lg">
+                        <i class="fa-solid fa-floppy-disk mr-1"></i> Enregistrer la recette
+                    </button>
+                </form>
+            </div>
+
+            <!-- Liste des recettes -->
+            <div id="recipes-list" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+        </section>
+
+        <!-- 5. COMPTOIR (VENTE DE PLATS & MENUS) -->
+        <section id="tab-counter" class="tab-section hidden space-y-8">
+            <div>
+                <h2 class="text-2xl sm:text-3xl font-bold text-amber-300">Le Comptoir — Ventes</h2>
+                <p class="text-amber-100/70 text-lg">Sélectionnez le vendeur pour créditer ses <strong>25% de commission</strong> et enregistrer la transaction.</p>
+            </div>
+
+            <!-- Sélection globale du vendeur pour plus de rapidité -->
+            <div class="tavern-card-gold p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <i class="fa-solid fa-user-tie text-amber-400 text-xl"></i>
+                    <div>
+                        <p class="font-cinzel font-bold text-amber-300">Employé au comptoir</p>
+                        <p class="text-xs text-amber-100/70">Ce vendeur sera présélectionné pour vos ventes rapides.</p>
+                    </div>
+                </div>
+                <select id="active-seller-select" class="tavern-input min-w-[220px] font-semibold"></select>
+            </div>
+
+            <!-- Plats à la carte -->
+            <div class="space-y-4">
+                <h3 class="text-xl font-bold text-amber-300 flex items-center gap-2">
+                    <i class="fa-solid fa-utensils text-amber-400"></i> Plats & Boissons à la carte
+                </h3>
+                <div id="counter-dishes-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+            </div>
+
+            <!-- Menus -->
+            <div class="space-y-4 pt-4 border-t border-amber-500/20">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <h3 class="text-xl font-bold text-amber-300 flex items-center gap-2">
+                        <i class="fa-solid fa-scroll text-amber-400"></i> Menus de la Taverne
+                    </h3>
+                </div>
+
+                <!-- Formulaire création menu -->
+                <div class="tavern-card p-5">
+                    <h4 class="text-md font-bold text-amber-300 mb-3">Composer un nouveau menu</h4>
+                    <form id="form-add-menu" class="space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm text-amber-200/80 mb-1">Nom du menu</label>
+                                <input type="text" id="menu-name" required placeholder="Ex: Menu du Jarl" class="tavern-input w-full">
+                            </div>
+                            <div>
+                                <label class="block text-sm text-amber-200/80 mb-1">Prix du menu (en Septims)</label>
+                                <input type="number" id="menu-price" required min="1" value="35" class="tavern-input w-full">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm text-amber-200/80 mb-2">Plats inclus dans ce menu (cochez les plats)</label>
+                            <div id="menu-dishes-checkboxes" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2"></div>
+                        </div>
+                        <button type="submit" class="btn-gold px-5 py-2 rounded-lg">
+                            <i class="fa-solid fa-plus mr-1"></i> Créer le menu
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Liste des menus -->
+                <div id="counter-menus-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+            </div>
+        </section>
+
+        <!-- 6. HISTORIQUE DES VENTES -->
+        <section id="tab-history" class="tab-section hidden space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-amber-300">Historique des Ventes</h2>
+                    <p class="text-amber-100/70 text-lg">Traçabilité complète de chaque transaction enregistrée.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-3">
+                    <select id="history-filter-employee" class="tavern-input text-sm">
+                        <option value="all">Tous les employés</option>
+                    </select>
+                    <button onclick="confirmResetDemo()" class="bg-red-950/70 hover:bg-red-900 border border-red-500/50 text-red-200 px-4 py-2 rounded-lg text-sm font-cinzel font-bold transition">
+                        <i class="fa-solid fa-rotate-left mr-1"></i> Réinitialiser la démo
+                    </button>
+                </div>
+            </div>
+
+            <div class="tavern-card overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-[#21160f] border-b border-amber-500/30 font-cinzel text-amber-300 text-sm">
+                                <th class="py-3 px-4">Date & Heure</th>
+                                <th class="py-3 px-4">Employé vendeur</th>
+                                <th class="py-3 px-4">Article vendu</th>
+                                <th class="py-3 px-4 text-center">Type</th>
+                                <th class="py-3 px-4 text-center">Qté</th>
+                                <th class="py-3 px-4 text-right">Montant</th>
+                                <th class="py-3 px-4 text-right">Part employé (25%)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="history-table-body" class="divide-y divide-amber-500/15"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Pied de page & Roadmap Intégrations -->
+    <footer class="border-t border-amber-500/20 bg-[#140e09] py-6 px-4 sm:px-6 mt-8">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-amber-200/60">
+            <div>
+                <span class="font-cinzel text-amber-300/90 font-bold">Le Sanglier Doré</span> — Application de démonstration RP (100% locale).
+            </div>
+            <div class="flex flex-wrap items-center gap-3">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-950/60 border border-indigo-400/30 text-indigo-300 text-xs">
+                    <i class="fa-brands fa-discord"></i> Intégration Discord — Bientôt
+                </span>
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-950/60 border border-emerald-400/30 text-emerald-300 text-xs">
+                    <i class="fa-solid fa-table"></i> Export Google Sheets — Bientôt
+                </span>
+            </div>
+        </div>
+    </footer>
