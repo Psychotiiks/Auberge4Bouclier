@@ -1,0 +1,135 @@
+
+        /* Thème Taverne Médiévale / Elder Scrolls */
+        :root {
+            --wood-dark: #1c130d;
+            --wood-mid: #2c1e14;
+            --wood-light: #3d2a1c;
+            --gold: #d4af37;
+            --gold-bright: #f1c40f;
+            --gold-dark: #8c6a15;
+            --parchment: #f4e8c1;
+            --parchment-dark: #e6d3a3;
+            --ink: #2b1d12;
+        }
+
+        body {
+            font-family: 'Crimson Pro', Georgia, serif;
+            background-color: var(--wood-dark);
+            background-image: 
+                radial-gradient(circle at 50% 0%, rgba(212, 175, 55, 0.08) 0%, transparent 60%),
+                repeating-linear-gradient(90deg, rgba(0,0,0,0.06) 0px, rgba(0,0,0,0.06) 2px, transparent 2px, transparent 40px);
+            color: var(--parchment);
+            min-height: 100vh;
+        }
+
+        h1, h2, h3, h4, .font-cinzel {
+            font-family: 'Cinzel', Georgia, serif;
+        }
+
+        /* Cartes style bois & bordures dorées */
+        .tavern-card {
+            background: linear-gradient(145deg, rgba(44, 30, 20, 0.96), rgba(28, 19, 13, 0.98));
+            border: 1px solid rgba(212, 175, 55, 0.35);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(241, 196, 15, 0.12);
+            border-radius: 0.75rem;
+        }
+
+        .tavern-card-gold {
+            background: linear-gradient(145deg, rgba(61, 42, 28, 0.95), rgba(36, 24, 16, 0.98));
+            border: 1px solid rgba(212, 175, 55, 0.6);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+            border-radius: 0.75rem;
+        }
+
+        /* Boutons style métal / or */
+        .btn-gold {
+            background: linear-gradient(180deg, #e5c158 0%, #b8860b 100%);
+            color: #1a110a;
+            font-family: 'Cinzel', Georgia, serif;
+            font-weight: 700;
+            border: 1px solid #f7e199;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+            transition: all 0.2s ease;
+        }
+        .btn-gold:hover {
+            background: linear-gradient(180deg, #f3d473 0%, #cfa01d 100%);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(212, 175, 55, 0.3);
+        }
+        .btn-gold:active {
+            transform: translateY(0);
+        }
+
+        .btn-wood {
+            background: rgba(61, 42, 28, 0.9);
+            color: var(--parchment);
+            border: 1px solid rgba(212, 175, 55, 0.35);
+            transition: all 0.2s ease;
+        }
+        .btn-wood:hover {
+            background: rgba(84, 58, 39, 0.95);
+            border-color: var(--gold);
+        }
+
+        /* Champs de formulaire */
+        .tavern-input {
+            background-color: #170f0a;
+            border: 1px solid rgba(212, 175, 55, 0.35);
+            color: var(--parchment);
+            border-radius: 0.5rem;
+            padding: 0.5rem 0.75rem;
+            outline: none;
+            transition: border-color 0.2s ease;
+        }
+        .tavern-input:focus {
+            border-color: var(--gold-bright);
+            box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.2);
+        }
+        .tavern-input::placeholder {
+            color: rgba(244, 232, 193, 0.4);
+        }
+
+        /* Navigation active */
+        .nav-btn {
+            transition: all 0.2s ease;
+            border: 1px solid transparent;
+        }
+        .nav-btn.active {
+            background: linear-gradient(90deg, rgba(212, 175, 55, 0.22), rgba(212, 175, 55, 0.05));
+            border-color: rgba(212, 175, 55, 0.6);
+            color: #f6d86b;
+        }
+
+        /* Scrollbar personnalisée */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1a110a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #5a4026;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--gold-dark);
+        }
+
+        /* Animation d'apparition des sections */
+        .tab-section {
+            animation: fadeIn 0.25s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Toast notifications */
+        @keyframes slideIn {
+            from { transform: translateX(120%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        .toast-enter {
+            animation: slideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
