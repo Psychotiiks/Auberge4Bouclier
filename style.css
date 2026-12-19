@@ -1,135 +1,323 @@
+:root {
+  --bg-dark: #1c140d;
+  --bg-panel: #2b1f14;
+  --bg-card: #382819;
+  --border-wood: #5c4026;
+  --gold: #d4a843;
+  --gold-hover: #ecc35e;
+  --parchment: #f0e2c6;
+  --text-muted: #bda785;
+  --danger: #a83c32;
+  --success: #4f7d3a;
+}
 
-        /* Thème Taverne Médiévale / Elder Scrolls */
-        :root {
-            --wood-dark: #1c130d;
-            --wood-mid: #2c1e14;
-            --wood-light: #3d2a1c;
-            --gold: #d4af37;
-            --gold-bright: #f1c40f;
-            --gold-dark: #8c6a15;
-            --parchment: #f4e8c1;
-            --parchment-dark: #e6d3a3;
-            --ink: #2b1d12;
-        }
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
 
-        body {
-            font-family: 'Crimson Pro', Georgia, serif;
-            background-color: var(--wood-dark);
-            background-image: 
-                radial-gradient(circle at 50% 0%, rgba(212, 175, 55, 0.08) 0%, transparent 60%),
-                repeating-linear-gradient(90deg, rgba(0,0,0,0.06) 0px, rgba(0,0,0,0.06) 2px, transparent 2px, transparent 40px);
-            color: var(--parchment);
-            min-height: 100vh;
-        }
+body {
+  font-family: 'Lora', Georgia, serif;
+  background-color: var(--bg-dark);
+  background-image: radial-gradient(circle at top, #2e2014 0%, #140e09 100%);
+  color: var(--parchment);
+  min-height: 100vh;
+}
 
-        h1, h2, h3, h4, .font-cinzel {
-            font-family: 'Cinzel', Georgia, serif;
-        }
+header {
+  background: linear-gradient(180deg, #2b1d11 0%, #1a110a 100%);
+  border-bottom: 2px solid var(--gold);
+  padding: 1.5rem 1rem 0.5rem;
+  text-align: center;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+}
 
-        /* Cartes style bois & bordures dorées */
-        .tavern-card {
-            background: linear-gradient(145deg, rgba(44, 30, 20, 0.96), rgba(28, 19, 13, 0.98));
-            border: 1px solid rgba(212, 175, 55, 0.35);
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(241, 196, 15, 0.12);
-            border-radius: 0.75rem;
-        }
+header h1 {
+  font-family: 'Cinzel', serif;
+  font-size: 2rem;
+  color: var(--gold);
+  letter-spacing: 2px;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
+}
 
-        .tavern-card-gold {
-            background: linear-gradient(145deg, rgba(61, 42, 28, 0.95), rgba(36, 24, 16, 0.98));
-            border: 1px solid rgba(212, 175, 55, 0.6);
-            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
-            border-radius: 0.75rem;
-        }
+.subtitle {
+  color: var(--text-muted);
+  font-style: italic;
+  margin-bottom: 1rem;
+}
 
-        /* Boutons style métal / or */
-        .btn-gold {
-            background: linear-gradient(180deg, #e5c158 0%, #b8860b 100%);
-            color: #1a110a;
-            font-family: 'Cinzel', Georgia, serif;
-            font-weight: 700;
-            border: 1px solid #f7e199;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.4);
-            transition: all 0.2s ease;
-        }
-        .btn-gold:hover {
-            background: linear-gradient(180deg, #f3d473 0%, #cfa01d 100%);
-            transform: translateY(-1px);
-            box-shadow: 0 4px 12px rgba(212, 175, 55, 0.3);
-        }
-        .btn-gold:active {
-            transform: translateY(0);
-        }
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem;
+}
 
-        .btn-wood {
-            background: rgba(61, 42, 28, 0.9);
-            color: var(--parchment);
-            border: 1px solid rgba(212, 175, 55, 0.35);
-            transition: all 0.2s ease;
-        }
-        .btn-wood:hover {
-            background: rgba(84, 58, 39, 0.95);
-            border-color: var(--gold);
-        }
+.tab-btn {
+  font-family: 'Cinzel', serif;
+  background: var(--bg-card);
+  color: var(--parchment);
+  border: 1px solid var(--border-wood);
+  border-bottom: none;
+  padding: 0.6rem 1rem;
+  cursor: pointer;
+  border-radius: 6px 6px 0 0;
+  transition: all 0.2s ease;
+}
 
-        /* Champs de formulaire */
-        .tavern-input {
-            background-color: #170f0a;
-            border: 1px solid rgba(212, 175, 55, 0.35);
-            color: var(--parchment);
-            border-radius: 0.5rem;
-            padding: 0.5rem 0.75rem;
-            outline: none;
-            transition: border-color 0.2s ease;
-        }
-        .tavern-input:focus {
-            border-color: var(--gold-bright);
-            box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.2);
-        }
-        .tavern-input::placeholder {
-            color: rgba(244, 232, 193, 0.4);
-        }
+.tab-btn:hover {
+  background: #4a3521;
+  color: var(--gold);
+}
 
-        /* Navigation active */
-        .nav-btn {
-            transition: all 0.2s ease;
-            border: 1px solid transparent;
-        }
-        .nav-btn.active {
-            background: linear-gradient(90deg, rgba(212, 175, 55, 0.22), rgba(212, 175, 55, 0.05));
-            border-color: rgba(212, 175, 55, 0.6);
-            color: #f6d86b;
-        }
+.tab-btn.active {
+  background: var(--gold);
+  color: #1a110a;
+  font-weight: bold;
+  border-color: var(--gold);
+}
 
-        /* Scrollbar personnalisée */
-        ::-webkit-scrollbar {
-            width: 8px;
-            height: 8px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #1a110a;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #5a4026;
-            border-radius: 4px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: var(--gold-dark);
-        }
+main {
+  max-width: 1150px;
+  margin: 1.5rem auto;
+  padding: 0 1rem 3rem;
+}
 
-        /* Animation d'apparition des sections */
-        .tab-section {
-            animation: fadeIn 0.25s ease-out;
-        }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(6px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
+h2 {
+  font-family: 'Cinzel', serif;
+  color: var(--gold);
+  margin-bottom: 1rem;
+  border-bottom: 1px solid var(--border-wood);
+  padding-bottom: 0.4rem;
+}
 
-        /* Toast notifications */
-        @keyframes slideIn {
-            from { transform: translateX(120%); opacity: 0; }
-            to { transform: translateX(0); opacity: 1; }
-        }
-        .toast-enter {
-            animation: slideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-        }
+h3 {
+  font-family: 'Cinzel', serif;
+  color: var(--gold);
+  margin-bottom: 0.8rem;
+  font-size: 1.1rem;
+}
+
+.tab-content {
+  display: none;
+}
+
+.tab-content.active {
+  display: block;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.stat-card {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-wood);
+  border-top: 3px solid var(--gold);
+  border-radius: 6px;
+  padding: 1.2rem;
+  text-align: center;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+}
+
+.stat-value {
+  font-size: 1.6rem;
+  font-weight: bold;
+  color: var(--parchment);
+  margin-top: 0.3rem;
+}
+
+.two-cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+  gap: 1.2rem;
+}
+
+.panel {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-wood);
+  border-radius: 6px;
+  padding: 1.2rem;
+  margin-bottom: 1.2rem;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+}
+
+.seller-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.hint {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  font-style: italic;
+}
+
+input, select {
+  background: #1a120b;
+  color: var(--parchment);
+  border: 1px solid var(--border-wood);
+  padding: 0.5rem 0.7rem;
+  border-radius: 4px;
+  font-family: inherit;
+}
+
+input:focus, select:focus {
+  outline: none;
+  border-color: var(--gold);
+}
+
+.inline-form, .form-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+}
+
+.inline-form input[type="text"], .form-row input[type="text"] {
+  flex: 1;
+  min-width: 160px;
+}
+
+.inline-form input[type="number"], .form-row input[type="number"] {
+  width: 110px;
+}
+
+.btn {
+  background: var(--gold);
+  color: #1a110a;
+  border: none;
+  padding: 0.5rem 1rem;
+  border-radius: 4px;
+  font-family: 'Cinzel', serif;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.btn:hover {
+  background: var(--gold-hover);
+}
+
+.btn.secondary {
+  background: var(--bg-card);
+  color: var(--parchment);
+  border: 1px solid var(--border-wood);
+}
+
+.btn.secondary:hover {
+  background: #4d3723;
+}
+
+.btn.danger {
+  background: var(--danger);
+  color: #fff;
+}
+
+.btn.small {
+  padding: 0.25rem 0.55rem;
+  font-size: 0.8rem;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+th, td {
+  text-align: left;
+  padding: 0.6rem;
+  border-bottom: 1px solid var(--border-wood);
+}
+
+th {
+  color: var(--gold);
+  font-family: 'Cinzel', serif;
+  font-size: 0.85rem;
+}
+
+.card-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 0.8rem;
+}
+
+.item-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-wood);
+  border-radius: 6px;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.item-card h4 {
+  font-family: 'Cinzel', serif;
+  color: var(--gold);
+}
+
+.item-meta {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.simple-list {
+  list-style: none;
+}
+
+.simple-list li {
+  padding: 0.45rem 0;
+  border-bottom: 1px solid rgba(92, 64, 38, 0.4);
+}
+
+.low-stock {
+  color: #e06c5b;
+  font-weight: bold;
+}
+
+.checkbox-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  margin-bottom: 1rem;
+}
+
+.checkbox-grid label {
+  background: var(--bg-card);
+  border: 1px solid var(--border-wood);
+  padding: 0.4rem 0.7rem;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.toast {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background: var(--success);
+  color: #fff;
+  padding: 0.8rem 1.2rem;
+  border-radius: 6px;
+  border: 1px solid var(--gold);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+  z-index: 1000;
+}
+
+.toast.show {
+  opacity: 1;
+}
+
+.toast.error {
+  background: var(--danger);
+}
