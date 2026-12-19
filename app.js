@@ -49,7 +49,16 @@ const defaultState = {
   ventes: []
 };
 
-let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || structuredClone(defaultState);
+function loadState() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    return saved ? JSON.parse(saved) : structuredClone(defaultState);
+  } catch (err) {
+    return structuredClone(defaultState);
+  }
+}
+
+let state = loadState();
 
 function saveState() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -57,9 +66,13 @@ function saveState() {
 
 function showToast(message, isError = false) {
   const toast = document.getElementById('toast');
+  if (!toast) return;
   toast.textContent = message;
   toast.className = `toast show ${isError ? 'error' : ''}`;
-  setTimeout(() => (toast.className = 'toast'), 2800);
+  clearTimeout(showToast._timer);
+  showToast._timer = setTimeout(() => {
+    toast.className = 'toast';
+  }, 2800);
 }
 
 // Navigation par onglets
@@ -68,7 +81,8 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
     document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
     btn.classList.add('active');
-    document.getElementById(btn.dataset.tab).classList.add('active');
+    const target = document.getElementById(btn.dataset.tab);
+    if (target) target.classList.add('active');
     renderAll();
   });
 });
@@ -88,6 +102,8 @@ function renderAll() {
 function renderSellers() {
   const globalSeller = document.getElementById('global-seller');
   const filterSeller = document.getElementById('filter-seller');
+  if (!globalSeller || !filterSeller) return;
+
   const prevGlobal = globalSeller.value;
   const prevFilter = filterSeller.value;
 
@@ -95,11 +111,16 @@ function renderSellers() {
     .map(e => `<option value="${e.name}">${e.name} (${e.role})</option>`)
     .join('');
 
-  filterSeller.innerHTML = `<option value="ALL">Tous les employés</option>` +
+  filterSeller.innerHTML =
+    `<option value="ALL">Tous les employés</option>` +
     state.employes.map(e => `<option value="${e.name}">${e.name}</option>`).join('');
 
-  if (prevGlobal && state.employes.some(e => e.name === prevGlobal)) globalSeller.value = prevGlobal;
-  if (prevFilter) filterSeller.value = prevFilter;
+  if (prevGlobal && state.employes.some(e => e.name === prevGlobal)) {
+    globalSeller.value = prevGlobal;
+  }
+  if (prevFilter && (prevFilter === 'ALL' || state.employes.some(e => e.name === prevFilter))) {
+    filterSeller.value = prevFilter;
+  }
 }
 
 function renderDashboard() {
@@ -123,13 +144,20 @@ function renderDashboard() {
   const ventesEl = document.getElementById('dashboard-ventes');
   const lastVentes = state.ventes.slice(-5).reverse();
   ventesEl.innerHTML = lastVentes.length
-    ? lastVentes.map(v => `<li><strong>${v.seller}</strong> a vendu <em>${v.item}</em> (${v.price} S) - <small>${v.date}</small></li>`).join('')
+    ? lastVentes
+        .map(
+          v =>
+            `<li><strong>${v.seller}</strong> a vendu <em>${v.item}</em> (${v.price} S) - <small>${v.date}</small></li>`
+        )
+        .join('')
     : '<li>Aucune vente pour le moment.</li>';
 }
 
 function renderComptoir() {
   const platsEl = document.getElementById('comptoir-plats');
-  platsEl.innerHTML = state.plats.map(p => `
+  platsEl.innerHTML = state.plats
+    .map(
+      p => `
     <div class="item-card">
       <div>
         <h4>${p.name}</h4>
@@ -140,10 +168,14 @@ function renderComptoir() {
         ${p.qty > 0 ? 'Vendre' : 'Rupture'}
       </button>
     </div>
-  `).join('');
+  `
+    )
+    .join('');
 
   const menusEl = document.getElementById('comptoir-menus');
-  menusEl.innerHTML = state.menus.map(m => `
+  menusEl.innerHTML = state.menus
+    .map(
+      m => `
     <div class="item-card">
       <div>
         <h4>${m.name}</h4>
@@ -152,10 +184,12 @@ function renderComptoir() {
       </div>
       <button class="btn" onclick="sellMenu(${m.id})">Vendre le menu</button>
     </div>
-  `).join('');
+  `
+    )
+    .join('');
 }
 
-window.sellPlat = function(platId) {
+window.sellPlat = function (platId) {
   const seller = document.getElementById('global-seller').value;
   if (!seller) return showToast('Sélectionnez un vendeur !', true);
 
@@ -177,7 +211,7 @@ window.sellPlat = function(platId) {
   showToast(`${seller} a vendu ${plat.name} (+${(plat.price * 0.25).toFixed(2)} S)`);
 };
 
-window.sellMenu = function(menuId) {
+window.sellMenu = function (menuId) {
   const seller = document.getElementById('global-seller').value;
   if (!seller) return showToast('Sélectionnez un vendeur !', true);
 
@@ -212,7 +246,9 @@ window.sellMenu = function(menuId) {
 
 // Stock
 function renderStock() {
-  document.getElementById('table-ingredients').innerHTML = state.ingredients.map(i => `
+  document.getElementById('table-ingredients').innerHTML = state.ingredients
+    .map(
+      i => `
     <tr>
       <td>${i.name}</td>
       <td class="${i.qty <= 3 ? 'low-stock' : ''}">${i.qty}</td>
@@ -222,9 +258,13 @@ function renderStock() {
         <button class="btn small danger" onclick="deleteIng(${i.id})">X</button>
       </td>
     </tr>
-  `).join('');
+  `
+    )
+    .join('');
 
-  document.getElementById('table-plats').innerHTML = state.plats.map(p => `
+  document.getElementById('table-plats').innerHTML = state.plats
+    .map(
+      p => `
     <tr>
       <td>${p.name}</td>
       <td>${p.price} S</td>
@@ -235,7 +275,9 @@ function renderStock() {
         <button class="btn small danger" onclick="deletePlat(${p.id})">X</button>
       </td>
     </tr>
-  `).join('');
+  `
+    )
+    .join('');
 }
 
 window.changeIngQty = (id, delta) => {
@@ -247,7 +289,7 @@ window.changeIngQty = (id, delta) => {
   }
 };
 
-window.deleteIng = (id) => {
+window.deleteIng = id => {
   state.ingredients = state.ingredients.filter(i => i.id !== id);
   saveState();
   renderAll();
@@ -262,7 +304,7 @@ window.changePlatQty = (id, delta) => {
   }
 };
 
-window.deletePlat = (id) => {
+window.deletePlat = id => {
   state.plats = state.plats.filter(p => p.id !== id);
   saveState();
   renderAll();
@@ -341,7 +383,9 @@ document.getElementById('form-recette').addEventListener('submit', e => {
 });
 
 function renderRecettes() {
-  document.getElementById('liste-recettes').innerHTML = state.recettes.map(r => `
+  document.getElementById('liste-recettes').innerHTML = state.recettes
+    .map(
+      r => `
     <div class="item-card">
       <div>
         <h4>${r.name}</h4>
@@ -353,10 +397,12 @@ function renderRecettes() {
         <button class="btn small danger" onclick="deleteRecette(${r.id})">X</button>
       </div>
     </div>
-  `).join('');
+  `
+    )
+    .join('');
 }
 
-window.craftRecette = function(id) {
+window.craftRecette = function (id) {
   const rec = state.recettes.find(r => r.id === id);
   if (!rec) return;
 
@@ -385,7 +431,7 @@ window.craftRecette = function(id) {
   showToast(`${rec.name} crafté et ajouté au stock !`);
 };
 
-window.deleteRecette = (id) => {
+window.deleteRecette = id => {
   state.recettes = state.recettes.filter(r => r.id !== id);
   saveState();
   renderAll();
@@ -393,11 +439,13 @@ window.deleteRecette = (id) => {
 
 // Menus
 function renderMenus() {
-  document.getElementById('menu-plats-checkboxes').innerHTML = state.plats.map(p => `
-    <label><input type="checkbox" value="${p.name}"> ${p.name}</label>
-  `).join('');
+  document.getElementById('menu-plats-checkboxes').innerHTML = state.plats
+    .map(p => `<label><input type="checkbox" value="${p.name}"> ${p.name}</label>`)
+    .join('');
 
-  document.getElementById('liste-menus').innerHTML = state.menus.map(m => `
+  document.getElementById('liste-menus').innerHTML = state.menus
+    .map(
+      m => `
     <div class="item-card">
       <div>
         <h4>${m.name}</h4>
@@ -406,7 +454,9 @@ function renderMenus() {
       </div>
       <button class="btn small danger" onclick="deleteMenu(${m.id})">Supprimer</button>
     </div>
-  `).join('');
+  `
+    )
+    .join('');
 }
 
 document.getElementById('form-menu').addEventListener('submit', e => {
@@ -424,7 +474,7 @@ document.getElementById('form-menu').addEventListener('submit', e => {
   showToast('Menu créé !');
 });
 
-window.deleteMenu = (id) => {
+window.deleteMenu = id => {
   state.menus = state.menus.filter(m => m.id !== id);
   saveState();
   renderAll();
@@ -432,11 +482,12 @@ window.deleteMenu = (id) => {
 
 // Employés
 function renderEmployes() {
-  document.getElementById('table-employes').innerHTML = state.employes.map(e => {
-    const ventesEmp = state.ventes.filter(v => v.seller === e.name);
-    const total = ventesEmp.reduce((sum, v) => sum + v.price, 0);
-    const comm = total * 0.25;
-    return `
+  document.getElementById('table-employes').innerHTML = state.employes
+    .map(e => {
+      const ventesEmp = state.ventes.filter(v => v.seller === e.name);
+      const total = ventesEmp.reduce((sum, v) => sum + v.price, 0);
+      const comm = total * 0.25;
+      return `
       <tr>
         <td>${e.name}</td>
         <td>${e.role}</td>
@@ -446,7 +497,8 @@ function renderEmployes() {
         <td><button class="btn small danger" onclick="deleteEmploye(${e.id})">Renvoyer</button></td>
       </tr>
     `;
-  }).join('');
+    })
+    .join('');
 }
 
 document.getElementById('form-employe').addEventListener('submit', e => {
@@ -460,7 +512,7 @@ document.getElementById('form-employe').addEventListener('submit', e => {
   showToast(`${name} a été embauché !`);
 });
 
-window.deleteEmploye = (id) => {
+window.deleteEmploye = id => {
   state.employes = state.employes.filter(e => e.id !== id);
   saveState();
   renderAll();
@@ -471,11 +523,13 @@ document.getElementById('filter-seller').addEventListener('change', renderHistor
 
 function renderHistorique() {
   const filter = document.getElementById('filter-seller').value || 'ALL';
-  const filtered = filter === 'ALL'
-    ? state.ventes
-    : state.ventes.filter(v => v.seller === filter);
+  const filtered = filter === 'ALL' ? state.ventes : state.ventes.filter(v => v.seller === filter);
 
-  document.getElementById('table-historique').innerHTML = filtered.slice().reverse().map(v => `
+  document.getElementById('table-historique').innerHTML = filtered
+    .slice()
+    .reverse()
+    .map(
+      v => `
     <tr>
       <td>${v.date}</td>
       <td>${v.seller}</td>
@@ -484,7 +538,9 @@ function renderHistorique() {
       <td>${v.price} S</td>
       <td>${v.commission} S</td>
     </tr>
-  `).join('');
+  `
+    )
+    .join('');
 }
 
 document.getElementById('btn-reset-data').addEventListener('click', () => {
